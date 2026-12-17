@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="description" content="Aventura Matemática — O Reino Encantado: jogo educativo infantil em 3D com cinco fases de adição, subtração e multiplicação.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aventura Matemática">
+  <title>Aventura Matemática — O Reino Encantado</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="Aventura Matemática — O Reino Encantado">
+    <canvas id="game-canvas" aria-label="Mundo 3D do Reino Encantado"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <section id="hud" class="hidden" aria-label="Informações do jogo">
+      <div class="hud-left">
+        <div class="pill phase-pill"><span aria-hidden="true">🗺️</span><span id="hud-phase">Fase 1</span></div>
+        <div class="pill"><span aria-hidden="true">🪙</span><strong id="hud-coins">0</strong></div>
+        <div class="pill"><span aria-hidden="true">⭐</span><strong id="hud-stars">0</strong></div>
+        <div class="pill hide-small"><span aria-hidden="true">⏱️</span><strong id="hud-time">0:00</strong></div>
+      </div>
+      <div class="hud-right">
+        <button id="sound-button" class="round-button" type="button" aria-label="Desligar som">🔊</button>
+        <button id="pause-button" class="round-button" type="button" aria-label="Pausar jogo">⏸️</button>
+      </div>
+      <div id="objective" role="status" aria-live="polite">
+        <span class="objective-icon" aria-hidden="true">💎</span>
+        <span id="objective-text">Encontre os cristais mágicos!</span>
+        <span id="objective-progress">0/5</span>
+      </div>
+      <canvas id="minimap" width="132" height="132" aria-label="Mapa da fase"></canvas>
+      <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+      <button id="interact-prompt" class="hidden" type="button">
+        <span id="interact-icon" aria-hidden="true">✨</span>
+        <span id="interact-text">Resolver desafio</span>
+        <kbd>E</kbd>
+      </button>
+    </section>
+
+    <section id="touch-controls" class="hidden" aria-label="Controles na tela">
+      <div id="joystick" aria-label="Joystick virtual"><div id="joystick-knob"></div></div>
+      <div class="touch-actions">
+        <button id="touch-interact" type="button" aria-label="Interagir">✨</button>
+        <button id="touch-jump" type="button" aria-label="Pular">⬆️</button>
+      </div>
+    </section>
+
+    <section id="main-menu" class="overlay menu-overlay" aria-labelledby="game-title">
+      <div class="menu-card">
+        <div class="menu-badge">Para crianças de 8 a 12 anos</div>
+        <div class="title-castle" aria-hidden="true">🏰</div>
+        <h1 id="game-title">Aventura Matemática</h1>
+        <p class="subtitle">O Reino Encantado</p>
+        <p class="menu-description">Explore florestas, pontes e castelos. Resolva desafios, colete moedas e abra o Portal Real!</p>
+        <div class="menu-progress" id="menu-progress">⭐ 0 estrelas &nbsp;•&nbsp; 🪙 0 moedas</div>
+        <button id="play-button" class="primary-button" type="button"><span aria-hidden="true">▶️</span> Jogar</button>
+        <div class="menu-actions">
+          <button id="levels-button" class="secondary-button" type="button">🗺️ Fases</button>
+          <button id="how-button" class="secondary-button" type="button">❓ Como jogar</button>
+          <button id="install-button" class="secondary-button hidden" type="button">📲 Instalar</button>
+        </div>
+        <p class="menu-footer">Teclado, mouse e tela sensível ao toque • Progresso salvo automaticamente</p>
+      </div>
+    </section>
+
+    <section id="levels-panel" class="overlay hidden" aria-labelledby="levels-title">
+      <div class="panel-card wide-card">
+        <button class="close-button" data-close="levels-panel" type="button" aria-label="Fechar">✕</button>
+        <h2 id="levels-title">Mapa do Reino</h2>
+        <p>Complete uma fase para desbloquear a próxima aventura.</p>
+        <div id="levels-grid"></div>
+      </div>
+    </section>
+
+    <section id="how-panel" class="overlay hidden" aria-labelledby="how-title">
+      <div class="panel-card">
+        <button class="close-button" data-close="how-panel" type="button" aria-label="Fechar">✕</button>
+        <h2 id="how-title">Como jogar</h2>
+        <div class="how-grid">
+          <div><span>🏃</span><strong>Mover</strong><p>WASD ou setas do teclado. No celular, use o joystick.</p></div>
+          <div><span>✨</span><strong>Interagir</strong><p>Aproxime-se de um cristal ou personagem e aperte E.</p></div>
+          <div><span>⬆️</span><strong>Pular</strong><p>Aperte Espaço ou o botão de pular.</p></div>
+          <div><span>🎥</span><strong>Câmera</strong><p>Arraste o mouse ou o dedo para olhar ao redor.</p></div>
+          <div><span>💎</span><strong>Desafios</strong><p>Acerte 5 contas para abrir o portal da fase.</p></div>
+          <div><span>🏆</span><strong>Recompensas</strong><p>Colete moedas, ganhe estrelas e conquiste medalhas.</p></div>
+        </div>
+        <button class="primary-button small-primary" data-close="how-panel" type="button">Entendi!</button>
+      </div>
+    </section>
+
+    <section id="pause-panel" class="overlay hidden" aria-labelledby="pause-title">
+      <div class="panel-card compact-card">
+        <h2 id="pause-title">Jogo pausado</h2>
+        <p>Respire fundo, aventureiro(a). O reino espera por você!</p>
+        <button id="resume-button" class="primary-button small-primary" type="button">Continuar</button>
+        <button id="restart-button" class="secondary-button full-button" type="button">↻ Reiniciar fase</button>
+        <button id="pause-levels-button" class="secondary-button full-button" type="button">🗺️ Escolher fase</button>
+        <button id="home-button" class="secondary-button full-button" type="button">🏰 Menu inicial</button>
+      </div>
+    </section>
+
+    <section id="question-panel" class="overlay hidden" aria-labelledby="question-title">
+      <div id="question-card" class="panel-card question-card">
+        <div class="question-top">
+          <span id="question-character" aria-hidden="true">🦉</span>
+          <div><p id="question-kicker">Desafio do cristal</p><h2 id="question-title">Você consegue?</h2></div>
+          <span id="question-count">1/5</span>
+        </div>
+        <p id="question-story"></p>
+        <div id="question-expression" aria-live="polite">7 + 5 = ?</div>
+        <div id="answers-grid"></div>
+        <div id="question-feedback" class="hidden" role="status" aria-live="polite"></div>
+        <button id="question-close" class="text-button" type="button">Voltar e explorar mais um pouco</button>
+      </div>
+    </section>
+
+    <section id="dialogue-panel" class="overlay dialogue-overlay hidden" aria-labelledby="dialogue-name">
+      <div class="dialogue-card">
+        <div id="dialogue-avatar" aria-hidden="true">🧙</div>
+        <div>
+          <h2 id="dialogue-name">Mago Numeraldo</h2>
+          <p id="dialogue-text"></p>
+          <button id="dialogue-close" class="primary-button small-primary" type="button">Obrigado(a)!</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="complete-panel" class="overlay hidden" aria-labelledby="complete-title">
+      <div class="panel-card complete-card">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <p class="complete-kicker">Portal aberto!</p>
+        <h2 id="complete-title">Fase concluída!</h2>
+        <div id="complete-stars" aria-label="Estrelas conquistadas">⭐⭐⭐</div>
+        <p id="complete-message"></p>
+        <div class="reward-row">
+          <div><span>🪙</span><strong id="complete-coins">+0</strong><small>moedas</small></div>
+          <div><span>⏱️</span><strong id="complete-time">0:00</strong><small>tempo</small></div>
+          <div><span>🎖️</span><strong id="complete-badge">Medalha</strong><small>conquista</small></div>
+        </div>
+        <button id="next-level-button" class="primary-button small-primary" type="button">Próxima fase ➜</button>
+        <div class="menu-actions">
+          <button id="replay-button" class="secondary-button" type="button">↻ Jogar de novo</button>
+          <button id="complete-home-button" class="secondary-button" type="button">🏰 Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="victory-panel" class="overlay hidden" aria-labelledby="victory-title">
+      <div class="panel-card complete-card victory-card">
+        <div class="trophy" aria-hidden="true">👑</div>
+        <p class="complete-kicker">Você salvou o Reino Encantado!</p>
+        <h2 id="victory-title">Grande Mestre da Matemática</h2>
+        <p>Os cinco portais foram abertos, o castelo voltou a brilhar e todos os personagens estão comemorando.</p>
+        <div class="reward-row">
+          <div><span>⭐</span><strong id="victory-stars">0</strong><small>estrelas</small></div>
+          <div><span>🪙</span><strong id="victory-coins">0</strong><small>moedas</small></div>
+          <div><span>🎖️</span><strong id="victory-badges">0</strong><small>medalhas</small></div>
+        </div>
+        <button id="victory-play-button" class="primary-button small-primary" type="button">Jogar novamente</button>
+        <button id="victory-home-button" class="secondary-button full-button" type="button">Voltar ao menu</button>
+      </div>
+    </section>
+
+    <div id="loading" role="status" aria-live="polite">
+      <div class="loading-castle" aria-hidden="true">🏰</div>
+      <strong>Abrindo os portões do reino…</strong>
+      <div class="loading-bar"><span></span></div>
+    </div>
+    <div id="confetti" aria-hidden="true"></div>
+  </main>
+  <noscript>Este jogo precisa de JavaScript ativado para funcionar.</noscript>
+  <script src="vendor/three.min.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
